@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { ArrowLeft, CheckCircle2, LogOut, Minus, Plus, Search, ShoppingBag, Store, Truck, UserRound, X } from 'lucide-react'
 import { API_URL } from './api-url'
 import { CMS_URL } from './cms-url'
+import { sortCatalogProducts } from './catalog-sort'
 import './Storefront.css'
 
 const formatIDR = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(value) || 0)
@@ -61,6 +62,7 @@ export default function Storefront() {
   const [loadError, setLoadError] = useState('')
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('Semua')
+  const [sortOrder, setSortOrder] = useState('recommended')
   const [selectedVariants, setSelectedVariants] = useState({})
   const [cart, setCart] = useState(loadSavedCart)
   const [checkout, setCheckout] = useState(initialCheckout)
@@ -216,10 +218,10 @@ export default function Storefront() {
     return [...standalone, ...groups.values()]
   }, [products])
   const categories = useMemo(() => ['Semua', ...new Set(catalogProducts.map((product) => product.category).filter(Boolean))], [catalogProducts])
-  const visibleProducts = useMemo(() => catalogProducts.filter((product) => (
+  const visibleProducts = useMemo(() => sortCatalogProducts(catalogProducts.filter((product) => (
     (category === 'Semua' || product.category === category)
     && `${product.name} ${product.category} ${(product.variants || []).map((variant) => variant.variantLabel).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase())
-  )), [catalogProducts, query, category])
+  )), sortOrder), [catalogProducts, query, category, sortOrder])
   const cartItems = useMemo(() => cart.map((entry) => {
     const product = products.find((item) => item.id === entry.productId)
     return product ? { ...product, quantity: entry.quantity } : null
@@ -495,6 +497,12 @@ export default function Storefront() {
             <div className="storefront-catalog-heading"><div><h2>Katalog produk</h2><p>{loading ? 'Memuat produk…' : `${visibleProducts.length} produk`}</p></div></div>
             <div className="storefront-filters">
               <label className="storefront-search"><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Cari produk…" aria-label="Cari produk" /></label>
+              <label className="storefront-sort">Urutkan<select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)} aria-label="Urutkan produk">
+                <option value="recommended">Rekomendasi</option>
+                <option value="price-asc">Harga terendah</option>
+                <option value="price-desc">Harga tertinggi</option>
+                <option value="name-asc">Nama A–Z</option>
+              </select></label>
               <div className="storefront-categories" aria-label="Filter kategori">
                 {categories.map((item) => <button key={item} type="button" className={category === item ? 'selected' : ''} onClick={() => setCategory(item)}>{item}</button>)}
               </div>

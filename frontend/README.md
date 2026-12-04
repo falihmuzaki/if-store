@@ -2,6 +2,8 @@
 
 Etalase publik IF Store. Aplikasi ini terpisah dari CMS dan memakai API yang sama.
 
+Katalog mendukung pencarian, filter kategori, serta pengurutan rekomendasi, harga terendah/tertinggi, dan nama A–Z.
+
 ## Menjalankan lokal
 
 Jalankan API terlebih dahulu dari `cms`:
